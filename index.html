@@ -1,4 +1,339 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>SheetApp Builder</title>
-<style>html,body{height:100%;margin:0}body{display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;background:#0f2a1f;color:#e8f0ea;text-align:center}main{padding:2rem}h1{font-weight:600;font-size:1.6rem;margin:0 0 .5rem}p{margin:.25rem 0;opacity:.75}</style></head>
-<body><main><h1>SheetApp Builder</h1><p>Coming soon.</p><p>Extreme Design Inc.</p></main></body></html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SheetApp Builder</title>
+    <script type="module" crossorigin src="/assets/main-OnfhEpWS.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/publishClient-DZd7OhrV.js">
+    <link rel="stylesheet" crossorigin href="/assets/main-HtUG13IN.css">
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">S</span>
+          <div>
+            <h1>SheetApp Builder</h1>
+            <p class="subtitle">Spreadsheet to Flutter app</p>
+          </div>
+        </div>
+
+        <div class="toolbar-group" role="group" aria-label="Projects and templates">
+          <select id="project-select" class="select-compact" aria-label="Active project"></select>
+          <button id="btn-project-new" class="btn btn-secondary" type="button">
+            New project
+          </button>
+          <button id="btn-project-rename" class="btn btn-secondary" type="button">
+            Rename
+          </button>
+          <button id="btn-project-save" class="btn btn-primary" type="button">
+            Save
+          </button>
+          <button id="btn-project-history" class="btn btn-secondary" type="button">
+            History
+          </button>
+          <button id="btn-project-delete" class="btn btn-secondary" type="button">
+            Delete
+          </button>
+          <span class="toolbar-sep" aria-hidden="true"></span>
+          <button id="btn-tpl-form" class="btn btn-secondary active" type="button" data-template="form">
+            Form Template
+          </button>
+          <button id="btn-tpl-interview" class="btn btn-secondary" type="button" data-template="interview">
+            Interview Template
+          </button>
+          <button id="btn-import-open" class="btn btn-secondary" type="button">
+            Import CSV / XLSX
+          </button>
+          <button id="btn-assistant-toggle" class="btn btn-secondary" type="button">
+            Assistant
+          </button>
+          <button id="btn-publish-open" class="btn btn-primary" type="button">
+            Publish
+          </button>
+        </div>
+
+        <div class="topbar-actions">
+          <span id="save-status" class="badge badge-muted">Unsaved</span>
+          <span id="import-status" class="badge badge-muted hidden"></span>
+          <span id="auth-badge" class="badge badge-muted">Signed out</span>
+          <button id="btn-auth-toggle" class="btn btn-secondary" type="button">
+            Sign in
+          </button>
+        </div>
+      </header>
+
+      <section id="getting-started-view" class="getting-started hidden" aria-label="Getting started">
+        <div class="gs-card">
+          <div class="gs-header">
+            <div>
+              <h2>What are you making?</h2>
+              <p class="hint">Describe your app or pick a starter card. Published web apps live at <code>https://build.extremedesigners.ca/app/&lt;id&gt;</code>.</p>
+            </div>
+            <button id="btn-gs-skip" class="btn btn-secondary" type="button">Skip to editor</button>
+          </div>
+
+          <div class="gs-prompt-row">
+            <textarea id="gs-description" rows="2" placeholder="e.g., Daily gas mileage tracker, or a customer intake survey..."></textarea>
+            <button id="btn-gs-detect" class="btn btn-primary" type="button">Detect &amp; draft</button>
+          </div>
+
+          <div id="gs-detection-panel" class="gs-detection hidden">
+            <div class="gs-chip-row">
+              <span id="gs-kind-chip" class="badge">Looks like a tracker</span>
+              <label class="gs-change-label">
+                <span>Change kind:</span>
+                <select id="gs-kind-select" class="select-compact">
+                  <option value="survey">Survey / interview</option>
+                  <option value="tracker">Tracker / log</option>
+                  <option value="list">List / catalog</option>
+                  <option value="blank">Blank</option>
+                </select>
+              </label>
+            </div>
+            <div id="gs-followups" class="gs-followups"></div>
+            <div class="gs-open-row">
+              <button id="btn-gs-open" class="btn btn-primary" type="button">Open drafted sheet in editor</button>
+            </div>
+          </div>
+
+          <div class="divider"><span>Or start from a template card</span></div>
+          <div class="gs-cards" role="list">
+            <button class="starter-card" type="button" data-starter-kind="survey">
+              <strong>Survey / interview</strong>
+              <span>Guided question-by-question intake</span>
+            </button>
+            <button class="starter-card" type="button" data-starter-kind="tracker">
+              <strong>Tracker / log</strong>
+              <span>Log entries with totals dashboard</span>
+            </button>
+            <button class="starter-card" type="button" data-starter-kind="list">
+              <strong>List / catalog</strong>
+              <span>Inventory, checklist, or roster</span>
+            </button>
+            <button class="starter-card" type="button" data-starter-kind="blank">
+              <strong>Blank</strong>
+              <span>Minimal starter sheet</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <main class="workspace">
+        <section class="pane editor-pane" aria-label="Spreadsheet editor">
+          <div class="pane-header">
+            <h2>Sheet Editor (Univer Apache-2.0)</h2>
+            <span id="editor-template-badge" class="badge">Form</span>
+          </div>
+          <div id="column-guide" class="column-guide">
+            Form columns: A Name · B Type (or screen) · C Options / Required / Screen Type · D Validation · E Show If · F Formula
+          </div>
+          <div id="sheet-container" class="sheet-surface">
+            <div class="placeholder-card">
+              <h3>Loading spreadsheet editor…</h3>
+            </div>
+          </div>
+        </section>
+
+        <section class="pane preview-pane" aria-label="Live app preview">
+          <div class="pane-header">
+            <h2>Live App Preview</h2>
+            <span id="preview-status" class="badge badge-muted">Waiting</span>
+          </div>
+          <div id="preview-container" class="preview-surface">
+            <div class="placeholder-card">
+              <h3>Flutter web preview</h3>
+              <p>Generated form and interview previews will render here beside the sheet.</p>
+            </div>
+          </div>
+        </section>
+
+        <aside id="assistant-panel" class="pane assistant-pane hidden" aria-label="Sheet assistant">
+          <div class="pane-header">
+            <h2>Sheet Assistant</h2>
+            <span id="assistant-quota" class="badge badge-muted">Hydrogen / WebLLM</span>
+          </div>
+          <div class="assistant-body">
+            <label class="field">
+              <span>Mode</span>
+              <select id="assistant-mode" class="select-compact">
+                <option value="hydrogen">Gemini 4 Hydrogen (Server proxy)</option>
+                <option value="webllm">Run locally (WebLLM / WebGPU)</option>
+              </select>
+            </label>
+            <div id="webllm-consent-box" class="invite-note hidden">
+              <p id="webllm-capability-msg" style="margin:0 0 6px"></p>
+              <label class="checkbox-row">
+                <input id="webllm-confirm-download" type="checkbox" />
+                <span>Confirm ~879 MB one-time model download (sheet stays in browser)</span>
+              </label>
+            </div>
+            <label class="field">
+              <span>Describe the app or sheet change</span>
+              <textarea id="assistant-prompt" rows="4" placeholder="e.g., Add a mileage tracker with date, odometer, litres, and dashboard totals"></textarea>
+            </label>
+            <div class="auth-buttons">
+              <button id="btn-assistant-send" class="btn btn-primary" type="button">
+                Draft / Revise
+              </button>
+            </div>
+            <p id="assistant-feedback" class="feedback" role="status" aria-live="polite"></p>
+            <div id="assistant-proposal" class="assistant-proposal hidden">
+              <strong id="assistant-proposal-summary"></strong>
+              <p id="assistant-diff-counts" class="hint"></p>
+              <pre id="assistant-diff-lines" class="diff-preview"></pre>
+              <div class="auth-buttons">
+                <button id="btn-assistant-apply" class="btn btn-primary" type="button">
+                  Apply to Sheet
+                </button>
+                <button id="btn-assistant-discard" class="btn btn-secondary" type="button">
+                  Discard
+                </button>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </main>
+
+      <div id="auth-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2 id="auth-modal-title">Sign in to SheetApp Builder</h2>
+            <button id="btn-auth-close" class="btn-icon" type="button" aria-label="Close sign-in dialog">
+              ✕
+            </button>
+          </div>
+          <section id="landing-section" class="landing-section" aria-label="About SheetApp Builder">
+            <p class="landing-lead">
+              Build a mobile-friendly web app from a spreadsheet in minutes:
+            </p>
+            <ul class="landing-list">
+              <li><strong>In-browser spreadsheet editor</strong> powered by Univer Apache-2.0 core</li>
+              <li><strong>Live Flutter web preview</strong> beside your sheet as you edit</li>
+              <li><strong>Hosted web link</strong> published to <code>https://build.extremedesigners.ca/app/&lt;id&gt;</code></li>
+              <li><strong>Optional assistant</strong> (Gemini 4 Hydrogen proxy or local WebGPU WebLLM)</li>
+            </ul>
+            <p class="invite-note">
+              SheetApp Builder v1 is invite-only for Kevin and invited testers.
+            </p>
+          </section>
+
+          <form id="auth-form" class="auth-form">
+            <label class="field">
+              <span>Email</span>
+              <input id="auth-email" type="email" autocomplete="email" placeholder="tester@example.com" required />
+            </label>
+            <label class="field">
+              <span>Password (optional for magic link)</span>
+              <input id="auth-password" type="password" autocomplete="current-password" placeholder="••••••••" />
+            </label>
+            <p id="auth-feedback" class="feedback" role="status" aria-live="polite"></p>
+            <div class="auth-buttons">
+              <button id="btn-password-signin" class="btn btn-primary" type="submit">
+                Sign in with password
+              </button>
+              <button id="btn-magic-link" class="btn btn-secondary" type="button">
+                Send magic link
+              </button>
+            </div>
+          </form>
+
+          <div class="divider"><span>Local development</span></div>
+          <button id="btn-local-mode" class="btn btn-tonal btn-full" type="button">
+            Continue in local dev mode
+          </button>
+          <p class="hint">
+            Runs locally without Supabase credentials. Copy <code>.env.example</code> to
+            <code>.env.local</code> to test Supabase Auth against <code>sheetapp-dev</code>.
+          </p>
+        </div>
+      </div>
+
+      <div id="import-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2 id="import-modal-title">Import Spreadsheet</h2>
+            <button id="btn-import-close" class="btn-icon" type="button" aria-label="Close import dialog">
+              ✕
+            </button>
+          </div>
+          <p class="invite-note">
+            Import copies rows into this draft editor only. It never publishes automatically.
+          </p>
+
+          <div class="auth-form">
+            <label class="field">
+              <span>Upload CSV or XLSX (no Google account needed)</span>
+              <input id="import-file-input" type="file" accept=".csv,.xlsx" />
+            </label>
+            <p id="import-feedback" class="feedback" role="status" aria-live="polite"></p>
+          </div>
+
+          <div class="divider"><span>Google Sheet (coming soon)</span></div>
+          <form id="google-import-form" class="auth-form">
+            <label class="field">
+              <span>Paste Google Sheet URL or ID</span>
+              <input id="google-sheet-url" type="text" placeholder="https://docs.google.com/spreadsheets/d/..." />
+            </label>
+            <button id="btn-google-import" class="btn btn-secondary" type="submit">
+              Check Google Sheet import
+            </button>
+            <p id="google-import-feedback" class="hint" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+
+      <div id="history-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="history-modal-title">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2 id="history-modal-title">Recoverable Versions (Last 5)</h2>
+            <button id="btn-history-close" class="btn-icon" type="button" aria-label="Close history dialog">
+              ✕
+            </button>
+          </div>
+          <p class="invite-note">
+            Every manual save or autosave keeps up to 5 recoverable snapshots.
+          </p>
+          <div id="history-list" class="history-list"></div>
+        </div>
+      </div>
+
+      <div id="publish-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="publish-modal-title">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2 id="publish-modal-title">Publish Hosted Web App</h2>
+            <button id="btn-publish-close" class="btn-icon" type="button" aria-label="Close publish dialog">
+              ✕
+            </button>
+          </div>
+          <p class="invite-note">
+            Publishing saves a read-only snapshot of this sheet at
+            <code id="publish-target-preview">https://build.extremedesigners.ca/app/&lt;new-id&gt;</code>.
+            Existing interview surveys stay on <code>survey.extremedesigners.ca</code>.
+          </p>
+          <p id="publish-feedback" class="feedback" role="status" aria-live="polite"></p>
+          <div id="publish-result-box" class="publish-result hidden">
+            <label class="field">
+              <span>Shareable URL</span>
+              <input id="publish-url" type="text" readonly />
+            </label>
+            <div class="auth-buttons">
+              <button id="btn-publish-copy" class="btn btn-secondary" type="button">Copy link</button>
+              <a id="publish-open-local" class="btn btn-tonal" href="/app/" target="_blank" rel="noopener">Open runtime</a>
+            </div>
+            <p id="publish-version-note" class="hint"></p>
+          </div>
+          <div class="auth-buttons" style="margin-top:12px">
+            <button id="btn-publish-confirm" class="btn btn-primary" type="button">
+              Confirm Publish
+            </button>
+            <button id="btn-publish-unpublish" class="btn btn-secondary hidden" type="button">
+              Unpublish
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

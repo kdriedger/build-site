@@ -1,0 +1,16 @@
+Step 1: Personal Info,screen,form
+Full Name,string,required
+Age,number,required,0|120
+Email,string,required,"^[\w.+-]+@[\w-]+\.[\w.]+$"
+Region,select,North|South|East|West,required
+Photo,image
+Signature,signature
+
+Step 2: Preferences,screen,form
+Newsletter,boolean
+Favorite Color,select,Red|Green|Blue|Other
+Notes,string
+
+Step 3: My Data,screen,list
+
+Step 4: Summary,screen,dashboard
